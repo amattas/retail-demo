@@ -57,7 +57,9 @@ segments, `prediction_date` for churn, and `predicted_at` plus
 `schema_version` lineage columns as the original four; their business as-of
 remains `computed_at`. Readiness orders and ages `generated_at` from
 the same row as a nonblank run ID; it never treats a business as-of date as a
-generation timestamp.
+generation timestamp. The optional `product_associations` output follows the
+same rule: `computed_at` is its source as-of (the latest Silver receipt) and
+its freshness is aged from `generated_at`, the run's publication time.
 
 The Reporting gate requires nonempty results from market-basket mining and
 promotion/elasticity analysis, alongside demand, segmentation, churn, and
