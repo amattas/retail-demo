@@ -79,6 +79,28 @@ def test_market_basket_counts_pairs_over_all_sale_baskets() -> None:
     assert "recommendations_table, recommendations_count = save_gold(" in source
 
 
+def test_market_basket_associations_record_their_publication_time() -> None:
+    """Readiness ages product_associations from its as_of_column against the run.
+
+    computed_at holds the source as-of (the latest Silver receipt), which always
+    predates the run, so freshness must use the publication time instead.
+    """
+
+    source = _source("market_basket")
+    fields = [name for name, _, _ in _literal_assignment(source, "ML_OUTPUT_CONTRACTS")[
+        "product_associations"
+    ]]
+    manifest = json.loads((REPO_ROOT / "contracts" / "retail-demo.json").read_text("utf-8"))
+    contract = next(
+        item for item in manifest["ml_contracts"]
+        if item["output"]["table"] == "product_associations"
+    )
+
+    assert fields[-2:] == ["computed_at", "generated_at"]
+    assert contract["output"]["as_of_column"] == "generated_at"
+    assert ').withColumn("generated_at", F.current_timestamp())' in source
+
+
 def test_market_basket_falls_back_to_observed_pairs_when_thresholds_yield_no_rules() -> None:
     source = _source("market_basket")
 

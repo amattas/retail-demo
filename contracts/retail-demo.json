@@ -4364,13 +4364,18 @@
             "name": "computed_at",
             "data_type": "timestamp",
             "nullable": false
+          },
+          {
+            "name": "generated_at",
+            "data_type": "timestamp",
+            "nullable": false
           }
         ],
         "grain": [
           "antecedent",
           "consequent"
         ],
-        "as_of_column": "computed_at",
+        "as_of_column": "generated_at",
         "lineage_columns": [],
         "probability_columns": []
       },
