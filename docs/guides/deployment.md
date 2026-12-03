@@ -1109,7 +1109,7 @@ Environment-local Terraform paths keep each workspace's local state separate.
 Preserve each environment's ignored `.generated/<env>/` directory when its
 state and output evidence must survive cleanup.
 
-An environment deployed before the data-review changes (after release 1.3.0)
+An environment deployed from release 1.3.0 or earlier (before the data-review changes)
 needs more than a normal update: the historical and event contracts changed,
 so setup must run again on a reset Lakehouse, KQL must be redeployed, and the
 stream must start a new incarnation. Follow
