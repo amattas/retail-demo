@@ -109,6 +109,18 @@ estimated width no longer fits on one line is shrunk to fit, down to 14 pt.
 `deploy_twins`/`deploy_fabric_app` read it from the environment's customization
 folder; each verifies the recorded SHA-256 first.
 
+The Fabric Apps' stores and products follow every layout, preset or custom.
+`deploy_fabric_app` writes the environment's catalog
+(`retail_setup.app_catalog`) to each staged app's `src/data/catalog.json`,
+which the app bundles in place of its built-in sample. The catalog is built
+from the same `generation/dimension_rows.py` code and the parameters the setup
+notebooks receive (store type, store count, seed, and the preset or
+materialized custom dictionaries; other settings at their defaults), without
+Spark. It holds the first 10 `dim_stores` rows and about 36 `dim_products`
+SKUs (every weighted department, then more for heavier departments, best
+sellers first) with their exact `ID`, names, brand, company, department, sale
+price and cost. A Spark test checks it against `generate_dimensions`.
+
 The role map assigns each report color a role (`accent`, `secondary`,
 `heading`, `muted`, `border`, `surface`, `data_1`-`data_8`), a tint of a role
 (`accent~0.86` is the accent blended 86% toward white; used for wallpaper and

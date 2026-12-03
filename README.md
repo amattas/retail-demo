@@ -137,7 +137,7 @@ profile's required post-publish pipeline.
 | [Connected twins](docs/design/specifications/modules/operations/connected-twins.md) | Adds a separate read-only Store, Warehouse, and Truck report over recorded relationships, with signed-in-user access and a delay what-if. It is not GPS telemetry or Digital Twin Builder. |
 | [Operations Agent](docs/guides/deployment.md#native-operations-agent-and-planning) | Publishes a stopped agent and a notebook for human-reviewed replenishment drafts. Playbook review, Teams setup, and activation remain operator steps. |
 | [Native Planning publisher](docs/design/specifications/modules/ml-ai/decision-experience.md#native-availability-pack) | Optionally publishes a replenishment what-if Plan. It needs a supported shared model connection, fixed credentials for Direct Lake data access, and explicit billing acknowledgement. |
-| [Merchandising Fabric App](app/fabric-app/README.md) | Filters a synthetic sample catalog, compares sales and in-stock trends, shows days of cover, exports CSV, and saves private views. |
+| [Merchandising Fabric App](app/fabric-app/README.md) | Filters the deployment's own stores and products (simulated figures), compares sales and in-stock trends, shows days of cover, exports CSV, and saves private views. |
 | [Promotion Fabric App](app/fabric-app/README.md) | Compares discount and assumed-uplift scenarios, including revenue, gross profit, and break-even uplift. Scenarios are private to their owner. |
 | [Approvals Fabric App](app/fabric-app/README.md) | Stores synthetic proposals and append-only reviewer decisions in app-managed Fabric SQL, using Fabric sign-in. Workflow rules are client-enforced demo controls. |
 | [KQL queries and templates](docs/design/specifications/modules/analytics/fabric-analytics.md#querysets) | Deploys saved operational queries. Real-time dashboard templates and Activator rules remain reference sources for manual work, not automatically deployed items. |
@@ -153,7 +153,9 @@ three experimental. Reporting publishes only after all required outputs pass
 validation; optional and experimental pipelines run afterward in `full-demo`.
 
 The two Fabric Apps, Merchandising & Replenishment and Promotion Studio, are
-independent items. They use sample data, not live Lakehouse tables;
+independent items. They list the deployment's own stores and products (the
+layout's Lakehouse IDs and names) with simulated figures, not live Lakehouse
+tables;
 replenishment proposals raised from an item need another reviewer's decision,
 and neither app changes prices, places orders, or executes transfers. Native Planning is also opt-in:
 creating or opening a Plan can start a non-cancellable 30-day billing session.

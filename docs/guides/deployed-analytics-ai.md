@@ -123,12 +123,13 @@ target workspace.
 | Connected operational twins | `retail-twins` report in the **Reports** folder | A separate report over the same governed data; it is not a page of `retail_model`. |
 | Post-Reporting extended ML | `ml-optional` and `ml-experimental` pipelines | Journey analysis (`journey_patterns`), delivery prediction (`dwell_predictions`), and experimental dynamic pricing (`pricing_recommendations`) run after Reporting and are not Reporting prerequisites. |
 | Replenishment case preparation | `prepare-replenishment-case` notebook | Prepares a human-reviewed replenishment draft from availability signals derived from required ML outputs. |
-| Retail Operations Fabric Apps | `retail-approvals` (titled **Merchandising & Replenishment**) and `retail-promotions` in the **Fabric Apps** folder | Two standalone apps. Merchandising & Replenishment shows item trends, in-stock rate, and days of cover over a synthetic sample catalog; **Propose** on an item drafts a replenishment proposal from that evidence, and a different reviewer records an append-only decision under **Replenishment approvals**. The promotion studio models discount and break-even what-ifs. The apps do not change prices, place orders, or execute transfers. |
+| Retail Operations Fabric Apps | `retail-approvals` (titled **Merchandising & Replenishment**) and `retail-promotions` in the **Fabric Apps** folder | Two standalone apps. Merchandising & Replenishment shows item trends, in-stock rate, and days of cover for the deployment's own stores and products (the configured layout's `dim_stores` and `dim_products` IDs and names, with simulated figures); **Propose** on an item drafts a replenishment proposal from that evidence, and a different reviewer records an append-only decision under **Replenishment approvals**. The promotion studio models discount and break-even what-ifs. The apps do not change prices, place orders, or execute transfers. |
 
 ### Fabric Apps gallery
 
 Each app opens from the **Fabric Apps** folder and requires Fabric sign-in.
-These screenshots use the apps' synthetic sample data.
+These screenshots use the apps' built-in sample catalog (the design preview);
+a deployed app lists its environment's stores and products instead.
 
 === "Merchandising"
 

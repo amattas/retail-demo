@@ -37,6 +37,8 @@ business's current logo. The operator shall review the layout before it
 is used. The accepted layout shall be saved per environment, and generation,
 the Power BI and twins reports (colors, page backgrounds, and logo or business
 name in page headers), the Fabric Apps, and planning sheets shall
-apply it deterministically without calling Copilot again.
+apply it deterministically without calling Copilot again. The Fabric Apps
+shall list the layout's own stores and products, with the IDs and names setup
+generates in the Lakehouse dimensions, for presets and custom layouts alike.
 
 See [the CLI specification](../../../specifications/modules/setup/cli.md).

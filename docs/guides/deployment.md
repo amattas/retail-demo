@@ -267,14 +267,20 @@ without stopping deployment.
   proposals and approvals in one database), and `retail-promotions`. Each is
   staged under `deploy/.generated/<env>/fabric-apps/<folder>/` with its own
   Rayfin identity, and a new app is deployed a second time in the same run once
-  its sign-in origin is known. The apps stand alone and do not link to each
+  its sign-in origin is known. Before the build, each staged app gets the
+  environment's store and product catalog (`src/data/catalog.json`): about 36
+  products and up to 10 stores with the same IDs and names setup writes to
+  `ag.dim_products` and `ag.dim_stores`, so the apps follow the configured
+  layout (any preset or custom business). The step fails if the environment
+  has no generation config. The apps stand alone and do not link to each
   other. A `retail-merchandising` item from an earlier deployment is reported
   as retired in the evidence (`retired_apps`); delete it when convenient. It needs
   Node.js 20+, the **Fabric Apps (preview)** tenant setting, and a capacity
   region that supports Fabric Apps. The first run can open a browser for the
   Rayfin sign-in. To deploy only the apps, run
   `python -m deploy.scripts.deploy_fabric_app --environment <env>`.
-  Evidence: `deploy/.generated/<env>/fabric-app-report.json`.
+  Evidence: `deploy/.generated/<env>/fabric-app-report.json`, whose `catalog`
+  entry records the layout, seed, store and product counts, and departments.
 
 ### Store, Warehouse, and Truck twins
 

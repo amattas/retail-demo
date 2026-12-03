@@ -25,7 +25,11 @@ configured (re-running `configure` keeps it). Dimensions depend only on the
 seed, scale settings, and this anchor, so re-rendering a `months`
 configuration on a later day regenerates the same stores, customers, and
 products. Handoff tables also record a hash of the dictionary content, so a
-setup run never mixes handoffs generated from different dictionaries.
+setup run never mixes handoffs generated from different dictionaries. The
+geography, store and product rows come from `generation/dimension_rows.py`,
+which needs no Spark: deploy uses it (`retail_setup.app_catalog`) to give the
+Fabric Apps the same store and product IDs and names as `ag.dim_stores` and
+`ag.dim_products`.
 
 To build the demo around a named business instead of a preset store type, run
 `retail-setup customize --env alice --business "Kroger"` (or
