@@ -185,7 +185,7 @@ ZONE_SURGE_SIGMAS = 4.0
 ZONE_SURGE_MIN_ARRIVALS = 10
 # Traffic model values mirrored from the generators (a test keeps them in
 # step): visits per receipt (stream_calendar.VISIT_CONVERSION_CALIBRATION),
-# the largest store daily_traffic_multiplier (dims.VOLUME_CLASSES) and the
+# the largest store daily_traffic_multiplier (dimension_rows.VOLUME_CLASSES) and the
 # best-weather traffic factor (stream_calendar.WEATHER_FACTOR_RANGE). They are
 # repeated here so deployment can size the rules without Spark.
 TRAFFIC_VISIT_CONVERSION = 0.225

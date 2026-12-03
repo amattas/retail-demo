@@ -23,7 +23,7 @@ MIN_CUSTOMER_COUNT = 5000
 DEFAULT_TRANSACTIONS_PER_STORE_DAY = 400
 DEFAULT_ONLINE_ORDER_SHARE = 0.12
 DEFAULT_CUSTOMER_VISITS_PER_YEAR = 8.0
-# Expected store daily_traffic_multiplier: the mean of generation.dims
+# Expected store daily_traffic_multiplier: the mean of generation.dimension_rows
 # VOLUME_CLASSES (a test keeps the two in step).
 MEAN_TRAFFIC_MULTIPLIER = 1.0525
 # Upper bound on online orders per day. Order IDs widen past 99,999 orders a

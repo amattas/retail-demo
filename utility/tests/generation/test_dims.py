@@ -6,7 +6,7 @@ import pytest
 from retail_setup.config.generation import GenerationConfig
 from retail_setup.dictionaries.loader import default_dictionary_root, load_dictionaries
 from retail_setup.generation.dims import generate_dim_date, generate_dimensions
-from retail_setup.generation.dims import balanced_geography_sample
+from retail_setup.generation.dimension_rows import balanced_geography_sample
 from retail_setup.generation.network import (
     assign_dcs,
     fleet_sizes,
@@ -111,7 +111,7 @@ def _charm(cents: int) -> bool:
 
 
 def test_prices_end_in_charm_endings_with_department_margins(spark):
-    from retail_setup.generation.pricing import margin_band
+    from retail_setup.generation.price_points import margin_band
 
     for store_type in ("grocery", "luxury"):
         cfg = GenerationConfig(
@@ -140,7 +140,7 @@ def test_prices_end_in_charm_endings_with_department_margins(spark):
 
 
 def test_branded_names_carry_the_sku_brand(dims, dicts):
-    from retail_setup.generation.dims import rebranded_name
+    from retail_setup.generation.dimension_rows import rebranded_name
 
     brands = sorted({b.Brand for b in dicts.brands}, key=lambda name: (-len(name), name))
     rows = dims["dim_products"].collect()

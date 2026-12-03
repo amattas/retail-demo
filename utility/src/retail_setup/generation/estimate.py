@@ -34,7 +34,7 @@ def _basket_lambda(cfg: GenerationConfig) -> float:
 # Mirrors of the generator's basket calibration inputs:
 # behavior.retail_catalog (popularity ~ SalePrice^-1.15, unit value includes
 # repeat purchases), behavior.repeat_purchase_probability, dims taxability, and
-# dims.compute_pricing (expected SalePrice ~= 0.92 x BasePrice).
+# dimension_rows.compute_pricing (expected SalePrice ~= 0.92 x BasePrice).
 _POPULARITY_PRICE_EXPONENT = 1.15
 _EXPECTED_SALE_TO_BASE = 0.92
 _CONSUMABLE = re.compile("grocery|fresh|food|household|personal|health|beauty|pet|baby")

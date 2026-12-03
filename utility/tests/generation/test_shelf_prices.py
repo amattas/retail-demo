@@ -6,7 +6,7 @@ from datetime import date, timedelta
 
 import pytest
 
-from retail_setup.generation import pricing
+from retail_setup.generation import price_points, pricing
 
 
 def test_department_pricing_matches_tokens_with_a_default() -> None:
@@ -83,10 +83,10 @@ def test_prices_take_charm_endings() -> None:
     assert pricing.markdown_cents(134.1, 149) == 139
     assert pricing.markdown_cents(148.0, 149) == 148
     assert pricing.markdown_cents(8.1, 9) == 8
-    assert pricing.margin_band("Fresh") == (0.25, 0.40)
-    assert pricing.margin_band("Home & Fragrance") == (0.40, 0.60)
-    assert pricing.margin_band("Mystery Goods") == pricing.DEFAULT_MARGIN
-    assert all(0 < low < high < 1 for _, low, high in pricing.DEPARTMENT_MARGINS)
+    assert price_points.margin_band("Fresh") == (0.25, 0.40)
+    assert price_points.margin_band("Home & Fragrance") == (0.40, 0.60)
+    assert price_points.margin_band("Mystery Goods") == price_points.DEFAULT_MARGIN
+    assert all(0 < low < high < 1 for _, low, high in price_points.DEPARTMENT_MARGINS)
 
 
 def test_volume_growth_compounds_from_the_anchor() -> None:

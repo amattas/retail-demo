@@ -32,7 +32,7 @@ in: July 2025 to June 2026 is fiscal year 2025, and July is `fiscal_quarter` 1.
   ending below $1). Catalog base prices (`dictionaries/catalog.py`) take the
   nearest charm price inside their subcategory band, so sub-dollar and narrow
   bands keep their spread.
-- `Cost` leaves the department's gross margin band (`pricing.DEPARTMENT_MARGINS`,
+- `Cost` leaves the department's gross margin band (`price_points.DEPARTMENT_MARGINS`,
   for example groceries 15-30%, electronics 10-25%, apparel 45-60%, jewelry
   45-65%).
 
