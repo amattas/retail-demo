@@ -129,7 +129,7 @@ def test_store_volumes_derive_from_the_store_type_profile():
 
 def test_mean_traffic_multiplier_matches_the_volume_classes():
     from retail_setup.config.generation import MEAN_TRAFFIC_MULTIPLIER
-    from retail_setup.generation.dims import VOLUME_CLASSES
+    from retail_setup.generation.dimension_rows import VOLUME_CLASSES
 
     expected = sum(share * (lo + hi) / 2 for _, share, (lo, hi) in VOLUME_CLASSES)
     assert MEAN_TRAFFIC_MULTIPLIER == pytest.approx(expected)

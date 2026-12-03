@@ -13,7 +13,7 @@ import pytest
 from retail_setup.dictionaries.loader import default_dictionary_root, load_dictionaries
 from retail_setup.generation import calibration as cal
 from retail_setup.generation import vocabulary as vocab
-from retail_setup.generation.dims import VOLUME_CLASSES
+from retail_setup.generation.dimension_rows import VOLUME_CLASSES
 from retail_setup.generation.stream_calendar import (
     VISIT_CONVERSION_CALIBRATION,
     WEATHER_FACTOR_RANGE,

@@ -1,6 +1,5 @@
 """Deterministic seeding + partition grids for the generation engine."""
 
-import hashlib
 import math
 from collections.abc import Callable, Iterable
 from datetime import date
@@ -91,16 +90,6 @@ class seeded_draws:
             acc += w / total
             expr = expr.when(uu < acc, value) if expr is not None else F.when(uu < acc, value)
         return expr.otherwise(weighted[-1][0]) if expr is not None else F.lit(weighted[0][0])
-
-
-def derive_seed(global_seed: int, section: str, key: int, day: date) -> int:
-    """Stable 31-bit seed from (global_seed, section, key, day).
-
-    Independent of Spark partitioning/execution order — safe for per-row
-    or per-group RNG seeding.
-    """
-    payload = f"{global_seed}|{section}|{key}|{day.isoformat()}".encode()
-    return int.from_bytes(hashlib.sha256(payload).digest()[:4], "big") % (2**31)
 
 
 def legacy_index(*key_cols):

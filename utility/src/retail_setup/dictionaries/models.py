@@ -124,7 +124,7 @@ class ProductTagEntry(BaseModel):
 
 
 # Store formats, largest first. Volume classes pick among the formats their size
-# suits (generation.dims.VOLUME_FORMATS); a profile may narrow the set.
+# suits (generation.dimension_rows.VOLUME_FORMATS); a profile may narrow the set.
 STORE_FORMATS = ["hypermarket", "superstore", "standard", "neighborhood", "express", "boutique"]
 _HOURS_PATTERN = re.compile(r"^(\d{1,2})-(\d{1,2})$")
 # Derived defaults for profiles that leave the store-format knobs unset (custom

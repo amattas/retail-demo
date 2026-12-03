@@ -13,7 +13,7 @@ import {
 const alice = { id: 'alice-sub' };
 const bob = { id: 'bob-sub' };
 const view = {
-  name: ' Beverages ', store_filter: 'all', category_filter: 'Beverages', supplier_filter: 'all',
+  name: ' Home items ', store_filter: 'all', category_filter: 'Home', supplier_filter: 'all',
   search_filter: '', period_days: 28, trend_metric: 'availability' as const, granularity: 'week' as const,
 };
 
@@ -22,7 +22,7 @@ describe('saved merchandising workspaces (in-memory mode)', () => {
 
   it('keeps saved views private to their owner', async () => {
     const saved = await saveView(view, alice);
-    expect(saved).toMatchObject({ name: 'Beverages', owner_id: alice.id, source_mode: 'sample-catalog' });
+    expect(saved).toMatchObject({ name: 'Home items', owner_id: alice.id, source_mode: 'sample-catalog' });
     expect(await listSavedViews(bob)).toEqual([]);
     await expect(deleteView(saved.id, bob)).rejects.toThrow(/not found/);
     await deleteView(saved.id, alice);
@@ -36,13 +36,13 @@ describe('saved merchandising workspaces (in-memory mode)', () => {
 
   it('saves only catalog-consistent promotion scenarios', async () => {
     const scenario = {
-      name: 'Oat drink event', product_id: PRODUCTS[0].id, product_name: PRODUCTS[0].name,
+      name: 'Weekend event', product_id: PRODUCTS[0].id, product_name: PRODUCTS[0].name,
       store_id: STORES[0].id, store_name: STORES[0].name, baseline_units: 240,
       unit_price_cents: PRODUCTS[0].priceCents, unit_cost_cents: PRODUCTS[0].costCents,
       discount_percent: 15, uplift_percent: 20,
       start_date: new Date('2026-11-01T00:00:00Z'), end_date: new Date('2026-11-14T00:00:00Z'),
     };
-    await expect(saveScenario({ ...scenario, product_name: 'Renamed' }, alice)).rejects.toThrow(/sample catalog/);
+    await expect(saveScenario({ ...scenario, product_name: 'Renamed' }, alice)).rejects.toThrow(/product from the catalog/);
     const saved = await saveScenario(scenario, alice);
     expect(await listScenarios(bob)).toEqual([]);
     expect((await listScenarios(alice)).map((row) => row.id)).toEqual([saved.id]);

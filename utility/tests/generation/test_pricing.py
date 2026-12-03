@@ -1,6 +1,6 @@
 """Pure-Python tests for the pricing helper (no Spark required).
 
-Validates the datagen ``PricingCalculator`` rules ported into ``dims.compute_pricing``:
+Validates the datagen ``PricingCalculator`` rules ported into ``dimension_rows.compute_pricing``:
 - MSRP = BasePrice +/-15%
 - SalePrice = MSRP (60% of the time) OR MSRP discounted 5-35% (40%)
 - Cost = 50-85% of SalePrice
@@ -9,7 +9,7 @@ Validates the datagen ``PricingCalculator`` rules ported into ``dims.compute_pri
 
 import numpy as np
 
-from retail_setup.generation.dims import compute_pricing
+from retail_setup.generation.dimension_rows import compute_pricing
 
 
 def test_invariant_holds_across_many_draws():

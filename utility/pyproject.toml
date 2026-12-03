@@ -20,6 +20,8 @@ deploy = [
     "azure-kusto-data>=6.0.4,<7",
     "fabric-cicd==1.4.0",
     "mssql-python>=1.18,<2; sys_platform != 'darwin'",
+    # The Fabric app catalog draws the setup dimensions' rows (dimension_rows).
+    "numpy>=1.26",
     "pyodbc>=5.5,<6",
     "textual>=3.0",
 ]

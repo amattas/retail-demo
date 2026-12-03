@@ -132,6 +132,76 @@ def test_deploys_two_staged_apps_with_their_own_identity(tmp_path: Path):
     assert [cwd for cwd, _ in rerun.ups()] == ["approvals", "promotions"]
 
 
+def test_staged_apps_bundle_the_environment_catalog(tmp_path: Path):
+    source = _source(tmp_path)
+    stray = source / wrapper.APP_CATALOG
+    stray.parent.mkdir(parents=True)
+    stray.write_text('{"store_type": "local"}', encoding="utf-8")
+    catalog = {
+        "store_type": "custom-home-depot",
+        "seed": 67,
+        "stores": [{"id": 1, "code": "S000001", "name": "Watertown, NY (S000001)"}],
+        "products": [{"id": 1191, "name": "Galvanized Washers", "department": "Hardware"}],
+    }
+
+    report = wrapper.deploy_app(
+        tmp_path, workspace_id=WS, tenant_id=None, environment="dev",
+        catalog=catalog, run=FakeRayfin(), which=_which,
+    )
+
+    staging = tmp_path / "deploy" / ".generated" / "dev" / "fabric-apps"
+    for folder in ("approvals", "promotions"):
+        staged = staging / folder / wrapper.APP_CATALOG
+        assert json.loads(staged.read_text(encoding="utf-8")) == catalog
+    assert report["catalog"] == {
+        "store_type": "custom-home-depot", "seed": 67, "stores": 1, "products": 1,
+        "departments": ["Hardware"],
+    }
+    # Without a catalog no stray local copy is bundled; the source stays as it was.
+    report = wrapper.deploy_app(
+        tmp_path, workspace_id=WS, tenant_id=None, environment="dev",
+        run=FakeRayfin(), which=_which,
+    )
+    assert not (staging / "approvals" / wrapper.APP_CATALOG).exists()
+    assert "catalog" not in report
+    assert stray.read_text(encoding="utf-8") == '{"store_type": "local"}'
+
+
+def test_main_bundles_the_environment_layout_or_fails_without_one(tmp_path, monkeypatch):
+    generated = tmp_path / "deploy" / ".generated" / "dev"
+    generated.mkdir(parents=True)
+    monkeypatch.setattr(
+        "deploy.scripts.deploy_config.load_environment",
+        lambda *_args, **_kwargs: SimpleNamespace(tenant_id="tenant"),
+    )
+    monkeypatch.setattr(
+        "deploy.scripts.deploy_config.load_terraform_outputs",
+        lambda *_args: {"workspace_id": WS},
+    )
+    monkeypatch.setattr("deploy.scripts.deploy_config.validate_terraform_outputs", Mock())
+    deploy = Mock(return_value={"dry_run": True})
+    monkeypatch.setattr(wrapper, "deploy_app", deploy)
+    args = ["--repo-root", str(tmp_path), "--environment", "dev", "--dry-run"]
+
+    assert wrapper.main(args) == 1
+    report = json.loads((generated / "fabric-app-report.json").read_text(encoding="utf-8"))
+    assert report["status"] == "FAILED" and "retail-setup configure" in report["error"]
+    deploy.assert_not_called()
+
+    config = tmp_path / "utility" / "config" / "environments" / "dev.yaml"
+    config.parent.mkdir(parents=True)
+    config.write_text(
+        yaml.safe_dump({"store_type": "hardware", "months": 3, "store_count": 3, "seed": 67}),
+        encoding="utf-8",
+    )
+    assert wrapper.main(args) == 0
+    catalog = deploy.call_args.kwargs["catalog"]
+    assert catalog["store_type"] == "hardware"
+    assert [store["code"] for store in catalog["stores"]] == ["S000001", "S000002", "S000003"]
+    assert "Tools" in {item["department"] for item in catalog["products"]}
+    assert not {"Fresh", "Grocery"} & {item["department"] for item in catalog["products"]}
+
+
 def test_reports_the_retired_merchandising_item(tmp_path: Path):
     _source(tmp_path)
     old = tmp_path / "deploy" / ".generated" / "dev" / "fabric-apps" / "merchandising" / "rayfin"
@@ -198,6 +268,7 @@ def test_published_app_reconciles_folders_but_dry_run_does_not(
         wrapper, "deploy_app",
         lambda *_args, **_kwargs: {"dry_run": dry_run, "rayfin": {}},
     )
+    monkeypatch.setattr(wrapper, "environment_app_catalog", lambda *_args: None)
     organize = Mock(return_value=folder_success)
     monkeypatch.setattr(
         "deploy.scripts.workspace_folders.organize_after_publish", organize

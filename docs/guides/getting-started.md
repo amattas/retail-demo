@@ -361,6 +361,8 @@ every later step uses it without calling Copilot again:
 - report page headers show the logo, or the business name in the brand color
   when there is no logo; Fabric Apps show the logo in the sidebar and on the
   sign-in page, and their titles carry the business name
+- the Fabric Apps list the layout's own stores and products, with the same IDs
+  and names as the Lakehouse (presets get theirs too)
 
 In the setup interface, choose **Custom business… (preview, needs GitHub Copilot)** under
 **Store type**, enter the name, and select **Generate**. From the CLI:

@@ -6,7 +6,7 @@ import { ProposalForm } from '@/components/ProposalForm';
 import { TrendChart } from '@/components/TrendChart';
 import { EmptyState, MetricCard, Notice, PageHeading, SourceNote } from '@/components/WorkspaceUI';
 import {
-  CATEGORIES, DEFAULT_FILTERS, PERIODS, STORES, SUPPLIERS,
+  CATALOG, CATEGORIES, DEFAULT_FILTERS, PERIODS, STORES, SUPPLIERS,
   changeLabel, exportMerchandisingCsv, groupTrend, merchandisingView, money, number, shortDate, stockByStore, trendValue,
   type Granularity, type MerchFilters, type MerchRow, type TrendMetric,
 } from '@/data/merchandising';
@@ -149,7 +149,7 @@ export function MerchandisingPage() {
     <PageHeading
       eyebrow="Merchandising portal"
       title="Item performance and availability"
-      description={`Track in-stock rate, sales and margin against the previous period, then act on the items that need attention. Sample data from ${shortDate(data.start)} to ${shortDate(data.asOf)}.`}
+      description={`Track in-stock rate, sales and margin against the previous period, then act on the items that need attention. ${CATALOG.source === 'deployment' ? 'Simulated figures' : 'Sample data'} from ${shortDate(data.start)} to ${shortDate(data.asOf)}.`}
       actions={<button type="button" className="btn" onClick={() => downloadCsv(exportMerchandisingCsv(rows), `merchandising-${data.asOf}.csv`)} disabled={!rows.length}>
         <Icon name="download" width="16" height="16" />Export CSV
       </button>}
@@ -229,7 +229,7 @@ export function MerchandisingPage() {
         <div className="section-title"><div><h2>Saved views</h2><p>Private to you, stored in Rayfin.</p></div></div>
         <form className="stack" onSubmit={onSave}>
           <label className="field">View name
-            <input className="input" value={viewName} maxLength={80} required placeholder="e.g. Beverage availability"
+            <input className="input" value={viewName} maxLength={80} required placeholder={`e.g. ${CATEGORIES[0]} availability`}
               onChange={(e) => setViewName(e.target.value)} /></label>
           <button type="submit" className="btn btn-primary"><Icon name="bookmark" width="15" height="15" />Save current view</button>
         </form>

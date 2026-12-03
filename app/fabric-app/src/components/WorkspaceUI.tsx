@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { CATALOG } from '@/data/merchandising';
 import { Icon, type IconName } from './Icon';
 
 export function PageHeading({ eyebrow, title, description, actions }: {
@@ -34,7 +35,10 @@ export function EmptyState({ title, children, icon = 'box' }: {
 
 export function SourceNote() {
   return <p className="source-note"><Icon name="shield" width="15" height="15" />
-    Synthetic sample catalog, not live inventory. Saved views and scenarios use your Rayfin workspace.
+    {CATALOG.source === 'deployment'
+      ? `Stores and products from this deployment's ${CATALOG.layout} catalog; sales and stock figures are simulated, not live inventory.`
+      : 'Synthetic sample catalog, not live inventory.'}
+    {' '}Saved views and scenarios use your Rayfin workspace.
     No prices, orders, or operational systems are changed.
   </p>;
 }

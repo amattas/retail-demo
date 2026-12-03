@@ -1,24 +1,24 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  DEFAULT_FILTERS, exportMerchandisingCsv, groupTrend, merchandisingView,
-  validateFilters, type MerchRow,
+  CATALOG, DEFAULT_FILTERS, exportMerchandisingCsv, groupTrend, loadCatalog, merchandisingView,
+  parseCatalog, SAMPLE_CATALOG, validateFilters, type MerchRow,
 } from '@/data/merchandising';
 import { campaignDays, scenarioImpact } from '@/services/planning';
 
 const AS_OF = '2026-10-04';
 
 describe('merchandising view', () => {
-  it('rejects filters outside the sample catalog', () => {
+  it('rejects filters outside the catalog', () => {
     expect(validateFilters({ ...DEFAULT_FILTERS, store: '99', category: 'Toys', days: 30 })).toHaveLength(3);
     expect(() => merchandisingView({ ...DEFAULT_FILTERS, supplier: 'Nobody' }, AS_OF)).toThrow(/Unknown supplier/);
   });
 
   it('is deterministic, filters items and keeps the summary consistent with rows and trend', () => {
-    const filters = { ...DEFAULT_FILTERS, category: 'Fresh', store: '2' };
+    const filters = { ...DEFAULT_FILTERS, category: 'Electronics', store: '2' };
     const view = merchandisingView(filters, AS_OF);
     expect(view).toEqual(merchandisingView(filters, AS_OF));
-    expect(view.rows.map((row) => row.category)).toEqual(Array(4).fill('Fresh'));
+    expect(view.rows.map((row) => row.category)).toEqual(Array(4).fill('Electronics'));
     expect(view.points).toHaveLength(28);
     expect(view.points.at(-1)!.date).toBe(AS_OF);
     expect(view.summary.salesCents).toBe(view.rows.reduce((sum, row) => sum + row.salesCents, 0));
@@ -39,6 +39,42 @@ describe('merchandising view', () => {
     expect(line).toContain(`"'=HYPERLINK(""x"")"`);
   });
 
+});
+
+describe('catalog loading', () => {
+  const file = {
+    schema_version: 1, store_type: 'custom-home-depot', display_name: 'Home Depot', seed: 67,
+    stores: [{ id: 1, code: 'S000001', name: 'Watertown, NY (S000001)', traffic: 0.99 }],
+    products: [{
+      id: 1191, name: 'Galvanized Washers', brand: 'Everbolt Plus', supplier: 'Everbolt Plus Co.',
+      department: 'Hardware & Fasteners', category: 'Fasteners', subcategory: 'Washers',
+      priceCents: 149, costCents: 82, dailyUnits: 11, availability: 97,
+    }],
+  };
+
+  it('falls back to the sample catalog only when no catalog is bundled', () => {
+    expect(CATALOG).toBe(SAMPLE_CATALOG);
+    expect(loadCatalog({})).toBe(SAMPLE_CATALOG);
+  });
+
+  it('reads the bundled deployment catalog with its Lakehouse IDs and names', () => {
+    const catalog = loadCatalog({ './catalog.json': file });
+    expect(catalog).toMatchObject({ source: 'deployment', layout: 'Home Depot' });
+    expect(catalog.stores).toEqual([{ id: 1, code: 'S000001', name: 'Watertown, NY (S000001)', traffic: 0.99 }]);
+    expect(catalog.products).toEqual([{
+      id: 1191, sku: 'SKU-1191', name: 'Galvanized Washers', brand: 'Everbolt Plus', category: 'Hardware & Fasteners',
+      supplier: 'Everbolt Plus Co.', priceCents: 149, costCents: 82, dailyUnits: 11, availability: 97,
+    }]);
+  });
+
+  it('rejects a malformed bundled catalog instead of showing the sample', () => {
+    const [item] = file.products;
+    expect(() => parseCatalog({ ...file, schema_version: 2 })).toThrow(/schema_version/);
+    expect(() => parseCatalog({ ...file, products: [] })).toThrow(/products must be a non-empty list/);
+    expect(() => parseCatalog({ ...file, products: [item, item] })).toThrow(/duplicate product IDs/);
+    expect(() => parseCatalog({ ...file, products: [{ ...item, costCents: 149 }] })).toThrow(/cost less/);
+    expect(() => parseCatalog({ ...file, stores: [{ ...file.stores[0], traffic: 0 }] })).toThrow(/traffic/);
+  });
 });
 
 describe('promotion planning', () => {

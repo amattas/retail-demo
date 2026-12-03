@@ -5,7 +5,8 @@ from pyspark.sql import functions as F
 
 from retail_setup.config.generation import GenerationConfig
 from retail_setup.generation import runtime
-from retail_setup.generation.runtime import derive_seed, shuffle_partitions_for, store_day_grid
+from retail_setup.generation.dimension_rows import derive_seed
+from retail_setup.generation.runtime import shuffle_partitions_for, store_day_grid
 
 
 def test_shuffle_partitions_scale_with_line_volume():

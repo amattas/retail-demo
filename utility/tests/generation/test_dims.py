@@ -6,7 +6,7 @@ import pytest
 from retail_setup.config.generation import GenerationConfig
 from retail_setup.dictionaries.loader import default_dictionary_root, load_dictionaries
 from retail_setup.generation.dims import generate_dim_date, generate_dimensions
-from retail_setup.generation.dims import balanced_geography_sample
+from retail_setup.generation.dimension_rows import balanced_geography_sample
 from retail_setup.generation.network import (
     assign_dcs,
     fleet_sizes,
@@ -83,6 +83,38 @@ def test_store_fields(dims, dicts):
     assert {r.operating_hours for r in rows} <= set(dicts.profile.resolved_operating_hours())
 
 
+def test_app_catalog_matches_the_spark_dimensions(dims, small_cfg, dicts):
+    """The Fabric app catalog (no Spark) lists real dim_stores / dim_products rows."""
+    from retail_setup.app_catalog import build_app_catalog
+
+    catalog = build_app_catalog(dicts, small_cfg)
+    products = {r.ID: r for r in dims["dim_products"].collect()}
+    for item in catalog["products"]:
+        row = products[item["id"]]
+        assert (item["name"], item["brand"], item["supplier"]) == (
+            row.ProductName,
+            row.Brand,
+            row.Company,
+        )
+        assert (item["department"], item["category"]) == (row.Department, row.Category)
+        assert (item["priceCents"], item["costCents"]) == (
+            round(row.SalePrice * 100),
+            round(row.Cost * 100),
+        )
+    geographies = {r.ID: r for r in dims["dim_geographies"].collect()}
+    stores = sorted(dims["dim_stores"].collect(), key=lambda r: r.ID)
+    assert [(s["id"], s["code"], s["name"], s["traffic"]) for s in catalog["stores"]] == [
+        (
+            r.ID,
+            r.StoreNumber,
+            f"{geographies[r.GeographyID].City}, {geographies[r.GeographyID].State} "
+            f"({r.StoreNumber})",
+            r.daily_traffic_multiplier,
+        )
+        for r in stores
+    ]
+
+
 def test_luxury_stores_are_boutiques_with_daytime_hours(spark):
     cfg = GenerationConfig(
         store_type="luxury",
@@ -111,7 +143,7 @@ def _charm(cents: int) -> bool:
 
 
 def test_prices_end_in_charm_endings_with_department_margins(spark):
-    from retail_setup.generation.pricing import margin_band
+    from retail_setup.generation.price_points import margin_band
 
     for store_type in ("grocery", "luxury"):
         cfg = GenerationConfig(
@@ -140,7 +172,7 @@ def test_prices_end_in_charm_endings_with_department_margins(spark):
 
 
 def test_branded_names_carry_the_sku_brand(dims, dicts):
-    from retail_setup.generation.dims import rebranded_name
+    from retail_setup.generation.dimension_rows import rebranded_name
 
     brands = sorted({b.Brand for b in dicts.brands}, key=lambda name: (-len(name), name))
     rows = dims["dim_products"].collect()
