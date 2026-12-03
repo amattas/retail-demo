@@ -286,7 +286,7 @@ a day before the start, rerun setup or set `allow_history_gap = True`.
 
 ## Upgrading after the data-review changes
 
-The data-review changes on `main` (after release 1.3.0) change the data and
+The data-review changes in release 1.4.0 change the data and
 event contracts. An environment deployed before them can't be updated in
 place by a normal redeploy:
 
