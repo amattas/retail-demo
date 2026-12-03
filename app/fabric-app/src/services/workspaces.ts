@@ -1,6 +1,6 @@
 import type { MerchandisingView } from '../../rayfin/data/MerchandisingView';
 import type { PromotionScenario } from '../../rayfin/data/PromotionScenario';
-import { DEFAULT_FILTERS, PRODUCTS, STORES, validateFilters } from '@/data/merchandising';
+import { CATEGORIES, DEFAULT_FILTERS, PRODUCTS, STORES, validateFilters } from '@/data/merchandising';
 import type { Reviewer } from './approvals';
 import { campaignDays, validateScenarioNumbers } from './planning';
 import { getRayfinClient, isLocalBackend } from './rayfinClient';
@@ -83,10 +83,10 @@ export function validatePromotion(input: PromotionInput): string[] {
   const errors = validateScenarioNumbers(input);
   if (!input.name.trim() || input.name.trim().length > 80) errors.push('Name the scenario using 1 to 80 characters.');
   if (!PRODUCTS.some((item) => item.id === input.product_id && item.name === input.product_name)) {
-    errors.push('Choose a product from the sample catalog.');
+    errors.push('Choose a product from the catalog.');
   }
   if (!STORES.some((store) => store.id === input.store_id && store.name === input.store_name)) {
-    errors.push('Choose a store from the sample catalog.');
+    errors.push('Choose a store from the catalog.');
   }
   try {
     campaignDays(input.start_date, input.end_date);
@@ -147,8 +147,8 @@ export function seedPreviewWorkspaces(ownerId: string): void {
   if (views.length || scenarios.length) return;
   const created_at = new Date();
   views = [{
-    id: crypto.randomUUID(), name: 'Beverage availability', owner_id: ownerId,
-    store_filter: DEFAULT_FILTERS.store, category_filter: 'Beverages', supplier_filter: 'all',
+    id: crypto.randomUUID(), name: `${CATEGORIES[0]} availability`.slice(0, 80), owner_id: ownerId,
+    store_filter: DEFAULT_FILTERS.store, category_filter: CATEGORIES[0], supplier_filter: 'all',
     search_filter: '', period_days: 28, trend_metric: 'availability', granularity: 'week',
     source_mode: 'sample-catalog', created_at,
   }];
@@ -157,7 +157,7 @@ export function seedPreviewWorkspaces(ownerId: string): void {
   start_date.setUTCDate(start_date.getUTCDate() + 1);
   const end_date = new Date(start_date.getTime() + 13 * 86_400_000);
   scenarios = [
-    { name: 'Weekend oat drink event', discount_percent: 10, uplift_percent: 25 },
+    { name: `Weekend ${PRODUCTS[0].name} event`.slice(0, 80), discount_percent: 10, uplift_percent: 25 },
     { name: 'Deeper discount comparison', discount_percent: 20, uplift_percent: 35 },
   ].map((item) => ({
     ...item, id: crypto.randomUUID(), owner_id: ownerId, product_id: PRODUCTS[0].id,

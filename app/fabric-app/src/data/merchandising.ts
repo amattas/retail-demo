@@ -1,8 +1,11 @@
+import { BUNDLED_CATALOG } from './bundledCatalog';
+
 export interface Product {
   id: number;
   sku: string;
   name: string;
   brand: string;
+  /** The product's department (``dim_products.Department``); the app's category filter. */
   category: string;
   supplier: string;
   priceCents: number;
@@ -11,11 +14,21 @@ export interface Product {
   availability: number;
 }
 
-export const STORES = [
-  { id: 1, name: 'Downtown Market', code: 'DT-01' },
-  { id: 2, name: 'Riverside Market', code: 'RV-02' },
-  { id: 3, name: 'Northside Market', code: 'NS-03' },
-];
+export interface Store {
+  id: number;
+  name: string;
+  code: string;
+  /** Relative store traffic (``dim_stores.daily_traffic_multiplier``). */
+  traffic: number;
+}
+
+export interface Catalog {
+  /** `deployment`: the environment's stores and products; `sample`: the built-in sample. */
+  source: 'deployment' | 'sample';
+  layout: string;
+  stores: Store[];
+  products: Product[];
+}
 
 function product(
   id: number, name: string, brand: string, category: string, supplier: string,
@@ -24,25 +37,103 @@ function product(
   return { id, sku: `SKU-${id}`, name, brand, category, supplier, priceCents, costCents, dailyUnits, availability };
 }
 
-// A deliberately synthetic catalog, not a live Lakehouse or supplier feed.
-export const PRODUCTS: Product[] = [
-  product(101, 'Barista oat drink', 'Meadow Farms', 'Beverages', 'Meadow Foods', 429, 238, 18, 97),
-  product(102, 'Cold brew coffee', 'Northline', 'Beverages', 'Northline Supply', 649, 344, 14, 96),
-  product(103, 'Lemon sparkling water', 'Pure Select', 'Beverages', 'Meadow Foods', 599, 328, 22, 88),
-  product(104, 'Pressed orange juice', 'Harvest Crown', 'Beverages', 'Harvest Collective', 749, 461, 11, 98),
-  product(105, 'Honey granola', 'Bluebird Farms', 'Pantry', 'Meadow Foods', 679, 368, 13, 96),
-  product(106, 'Organic rolled oats', 'Bluebird Farms', 'Pantry', 'Meadow Foods', 449, 217, 16, 99),
-  product(107, 'Dark chocolate bites', 'Cocoa House', 'Pantry', 'Northline Supply', 549, 292, 19, 86),
-  product(108, 'Almond butter', 'Harvest Crown', 'Pantry', 'Harvest Collective', 899, 534, 10, 97),
-  product(109, 'Organic bananas', 'Harvest Crown', 'Fresh', 'Harvest Collective', 249, 141, 31, 94),
-  product(110, 'Garden salad mix', 'Green Table', 'Fresh', 'Harvest Collective', 479, 287, 17, 95),
-  product(111, 'Greek yogurt', 'Meadow Farms', 'Fresh', 'Meadow Foods', 399, 214, 24, 98),
-  product(112, 'Free-range eggs', 'Meadow Farms', 'Fresh', 'Meadow Foods', 699, 418, 21, 89),
-  product(113, 'Everyday hand soap', 'Homekind', 'Home care', 'Northline Supply', 449, 198, 9, 99),
-  product(114, 'Plant-based cleaner', 'Homekind', 'Home care', 'Northline Supply', 729, 349, 8, 87),
-  product(115, 'Recycled kitchen towels', 'Homekind', 'Home care', 'Northline Supply', 899, 486, 12, 98),
-  product(116, 'Cotton dish cloths', 'Pure Select', 'Home care', 'Harvest Collective', 599, 263, 7, 97),
-];
+/**
+ * The built-in sample for the design preview and tests only. Deployed apps
+ * bundle their environment's catalog instead (see `loadCatalog`).
+ */
+export const SAMPLE_CATALOG: Catalog = {
+  source: 'sample',
+  layout: 'Sample catalog',
+  stores: [
+    { id: 1, name: 'Sample Store 1', code: 'S000001', traffic: 0.94 },
+    { id: 2, name: 'Sample Store 2', code: 'S000002', traffic: 1.06 },
+    { id: 3, name: 'Sample Store 3', code: 'S000003', traffic: 1.18 },
+  ],
+  products: [
+    product(101, 'Sample storage bin', 'Brand A', 'Home', 'Sample Supplier A', 1299, 702, 9, 97),
+    product(102, 'Sample bath towel', 'Brand B', 'Home', 'Sample Supplier B', 1499, 795, 7, 96),
+    product(103, 'Sample scented candle', 'Brand A', 'Home', 'Sample Supplier A', 899, 431, 12, 88),
+    product(104, 'Sample throw pillow', 'Brand C', 'Home', 'Sample Supplier C', 1999, 1124, 5, 98),
+    product(105, 'Sample tape measure', 'Brand D', 'Tools', 'Sample Supplier B', 999, 541, 8, 96),
+    product(106, 'Sample work gloves', 'Brand D', 'Tools', 'Sample Supplier B', 749, 362, 11, 99),
+    product(107, 'Sample utility knife', 'Brand E', 'Tools', 'Sample Supplier C', 649, 345, 10, 86),
+    product(108, 'Sample cordless drill', 'Brand E', 'Tools', 'Sample Supplier C', 7999, 5212, 3, 97),
+    product(109, 'Sample USB-C cable', 'Brand F', 'Electronics', 'Sample Supplier A', 1499, 1046, 14, 94),
+    product(110, 'Sample power bank', 'Brand F', 'Electronics', 'Sample Supplier A', 2999, 2280, 6, 95),
+    product(111, 'Sample smart plug', 'Brand G', 'Electronics', 'Sample Supplier B', 1999, 1427, 8, 98),
+    product(112, 'Sample wireless earbuds', 'Brand G', 'Electronics', 'Sample Supplier B', 4999, 3897, 4, 89),
+    product(113, 'Sample garden hose', 'Brand H', 'Outdoor', 'Sample Supplier C', 2499, 1398, 4, 99),
+    product(114, 'Sample patio string lights', 'Brand H', 'Outdoor', 'Sample Supplier C', 2999, 1630, 3, 87),
+    product(115, 'Sample plant pot', 'Brand I', 'Outdoor', 'Sample Supplier A', 1199, 619, 7, 98),
+    product(116, 'Sample bird feeder', 'Brand I', 'Outdoor', 'Sample Supplier A', 1799, 973, 4, 97),
+  ],
+};
+
+const CATALOG_ERROR = 'The bundled catalog (src/data/catalog.json) is invalid';
+
+function positiveInteger(value: unknown, field: string): number {
+  if (!Number.isInteger(value) || (value as number) < 1) throw new Error(`${CATALOG_ERROR}: ${field} must be a positive whole number.`);
+  return value as number;
+}
+
+function text(value: unknown, field: string): string {
+  if (typeof value !== 'string' || !value.trim()) throw new Error(`${CATALOG_ERROR}: ${field} must be text.`);
+  return value;
+}
+
+function records(value: unknown, field: string): Record<string, unknown>[] {
+  if (!Array.isArray(value) || !value.length || !value.every((item) => item && typeof item === 'object')) {
+    throw new Error(`${CATALOG_ERROR}: ${field} must be a non-empty list.`);
+  }
+  return value as Record<string, unknown>[];
+}
+
+/**
+ * The catalog deploy staging writes (`retail_setup.app_catalog`): the
+ * environment's `dim_stores` / `dim_products` IDs and names. Throws on a
+ * malformed file rather than falling back to the sample.
+ */
+export function parseCatalog(value: unknown): Catalog {
+  if (!value || typeof value !== 'object') throw new Error(`${CATALOG_ERROR}: expected an object.`);
+  const file = value as Record<string, unknown>;
+  if (file.schema_version !== 1) throw new Error(`${CATALOG_ERROR}: unsupported schema_version.`);
+  const stores = records(file.stores, 'stores').map((item, index) => {
+    const traffic = item.traffic;
+    if (typeof traffic !== 'number' || !(traffic > 0)) throw new Error(`${CATALOG_ERROR}: stores[${index}].traffic must be positive.`);
+    return {
+      id: positiveInteger(item.id, `stores[${index}].id`), name: text(item.name, `stores[${index}].name`),
+      code: text(item.code, `stores[${index}].code`), traffic,
+    };
+  });
+  const products = records(file.products, 'products').map((item, index) => {
+    const at = `products[${index}]`;
+    const availability = positiveInteger(item.availability, `${at}.availability`);
+    if (availability > 100) throw new Error(`${CATALOG_ERROR}: ${at}.availability must be at most 100.`);
+    const priceCents = positiveInteger(item.priceCents, `${at}.priceCents`);
+    const costCents = positiveInteger(item.costCents, `${at}.costCents`);
+    if (costCents >= priceCents) throw new Error(`${CATALOG_ERROR}: ${at} must cost less than its price.`);
+    return product(
+      positiveInteger(item.id, `${at}.id`), text(item.name, `${at}.name`), text(item.brand, `${at}.brand`),
+      text(item.department, `${at}.department`), text(item.supplier, `${at}.supplier`),
+      priceCents, costCents, positiveInteger(item.dailyUnits, `${at}.dailyUnits`), availability,
+    );
+  });
+  for (const [field, list] of [['store', stores], ['product', products]] as const) {
+    if (new Set(list.map((item) => item.id)).size !== list.length) throw new Error(`${CATALOG_ERROR}: duplicate ${field} IDs.`);
+  }
+  const layout = typeof file.display_name === 'string' && file.display_name.trim()
+    ? file.display_name : text(file.store_type, 'store_type');
+  return { source: 'deployment', layout, stores, products };
+}
+
+export function loadCatalog(bundled: Record<string, unknown> = BUNDLED_CATALOG): Catalog {
+  const [file] = Object.values(bundled);
+  return file === undefined ? SAMPLE_CATALOG : parseCatalog(file);
+}
+
+export const CATALOG = loadCatalog();
+export const STORES: Store[] = CATALOG.stores;
+export const PRODUCTS: Product[] = CATALOG.products;
 
 export const CATEGORIES = [...new Set(PRODUCTS.map((item) => item.category))].sort();
 export const SUPPLIERS = [...new Set(PRODUCTS.map((item) => item.supplier))].sort();
@@ -66,7 +157,7 @@ export const SAMPLE_AS_OF = new Date(Date.now() - DAY).toISOString().slice(0, 10
 export function validateFilters(filters: MerchFilters): string[] {
   const errors: string[] = [];
   if (filters.store !== 'all' && !STORES.some((store) => String(store.id) === filters.store)) {
-    errors.push('Choose a store in the sample catalog.');
+    errors.push('Choose a store in the catalog.');
   }
   if (filters.category !== 'all' && !CATEGORIES.includes(filters.category)) errors.push('Unknown category.');
   if (filters.supplier !== 'all' && !SUPPLIERS.includes(filters.supplier)) errors.push('Unknown supplier.');
@@ -90,11 +181,11 @@ function add(target: Totals, value: Totals) {
 }
 const rate = (value: Totals) => value.observations ? value.available / value.observations * 100 : null;
 
-function observation(item: Product, storeId: number, ordinal: number): Totals {
-  const seed = (item.id * 37 + storeId * 19 + ordinal * 13) % 100;
+function observation(item: Product, store: Store, ordinal: number): Totals {
+  const seed = (item.id * 37 + store.id * 19 + ordinal * 13) % 100;
   const available = seed < item.availability;
   const units = available
-    ? Math.max(1, Math.round(item.dailyUnits * (0.82 + storeId * 0.12) * (0.8 + seed / 200)))
+    ? Math.max(1, Math.round(item.dailyUnits * store.traffic * (0.8 + seed / 200)))
     : 0;
   return {
     units,
@@ -148,8 +239,8 @@ export function merchandisingView(filters: MerchFilters, asOf = SAMPLE_AS_OF) {
     for (const point of points) {
       const ordinal = Math.floor(new Date(`${point.date}T00:00:00Z`).getTime() / DAY);
       for (const store of stores) {
-        const current = observation(item, store.id, ordinal);
-        const previous = observation(item, store.id, ordinal - filters.days);
+        const current = observation(item, store, ordinal);
+        const previous = observation(item, store, ordinal - filters.days);
         add(totals, current);
         add(point.current, current);
         add(point.previous, previous);
@@ -157,9 +248,10 @@ export function merchandisingView(filters: MerchFilters, asOf = SAMPLE_AS_OF) {
     }
     const ordinal = Math.floor(end / DAY);
     const onHand = stores.reduce((sum, store) => {
-      const current = observation(item, store.id, ordinal);
+      const current = observation(item, store, ordinal);
       if (!current.available) return sum;
-      const cover = [103, 107, 112, 114].includes(item.id) ? 2 : 9 + (item.id + store.id) % 9;
+      // About a quarter of the items run short, so some always need attention.
+      const cover = item.id % 4 === 3 ? 2 : 9 + (item.id + store.id) % 9;
       return sum + Math.round(current.units * cover);
     }, 0);
     const daysCover = totals.units ? onHand / (totals.units / filters.days) : null;
@@ -195,7 +287,7 @@ export function merchandisingView(filters: MerchFilters, asOf = SAMPLE_AS_OF) {
  */
 export function stockByStore(
   productId: number, days: number, asOf = SAMPLE_AS_OF
-): { store: (typeof STORES)[number]; row: MerchRow }[] {
+): { store: Store; row: MerchRow }[] {
   return STORES.flatMap((store) => {
     const view = merchandisingView({ ...DEFAULT_FILTERS, store: String(store.id), days }, asOf);
     const row = view.rows.find((item) => item.id === productId);
@@ -252,7 +344,7 @@ export function exportMerchandisingCsv(rows: MerchRow[]): string {
     row.daysCover?.toFixed(1) ?? '',
   ]);
   return [
-    ['Sample SKU', 'Product', 'Category', 'Supplier', 'Sales USD', 'Gross profit USD', 'In-stock %', 'On hand', 'Days cover'],
+    ['SKU', 'Product', 'Category', 'Supplier', 'Sales USD', 'Gross profit USD', 'In-stock %', 'On hand', 'Days cover'],
     ...data,
   ].map((row) => row.map(escape).join(',')).join('\r\n');
 }

@@ -1,3 +1,4 @@
+import { PRODUCTS, STORES } from '@/data/merchandising';
 import { getRayfinClient, isLocalBackend } from './rayfinClient';
 import { isDesignPreview } from './runtimeMode';
 
@@ -136,10 +137,12 @@ export function seedPreviewProposals(): void {
   if (!isDesignPreview()) throw new Error('Sample queues are available only in the development preview.');
   if (memoryProposals.length) return;
   const now = Date.now();
+  const [first, second, third] = [2, 3, 6].map((index) => PRODUCTS[index % PRODUCTS.length]);
+  const store = (index: number) => STORES[index % STORES.length];
   memoryProposals = [
-    { store_id: 1, product_id: 103, quantity: 120, rationale: 'Lemon sparkling water has less than three days of sample cover at Downtown Market. Review a 14-day replenishment draft before the weekend.', minutes: 18 },
-    { store_id: 2, product_id: 112, quantity: 84, rationale: 'Free-range eggs are below the sample seven-day cover threshold at Riverside Market. Confirm delivery timing before approval.', minutes: 54 },
-    { store_id: 3, product_id: 107, quantity: 60, rationale: 'Dark chocolate bites have strong sample velocity at Northside Market. Review shelf space and the proposed quantity.', minutes: 125 },
+    { store_id: store(0).id, product_id: first.id, quantity: 120, rationale: `${first.name} has less than three days of sample cover at ${store(0).name}. Review a 14-day replenishment draft before the weekend.`, minutes: 18 },
+    { store_id: store(1).id, product_id: second.id, quantity: 84, rationale: `${second.name} is below the sample seven-day cover threshold at ${store(1).name}. Confirm delivery timing before approval.`, minutes: 54 },
+    { store_id: store(2).id, product_id: third.id, quantity: 60, rationale: `${third.name} has strong sample velocity at ${store(2).name}. Review shelf space and the proposed quantity.`, minutes: 125 },
   ].map(({ minutes, ...input }) => ({
     ...input, id: crypto.randomUUID(), evidence_mode: EVIDENCE_MODE,
     created_by: 'preview-planner', created_by_email: 'planner@example.test',

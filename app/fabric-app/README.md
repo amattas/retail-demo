@@ -32,11 +32,6 @@ which `rayfin up` writes for each item, so the same source serves both apps.
 Both apps deploy the same four-entity data model for simplicity; each app uses
 only its own tables.
 
-The merchandising and promotion apps use a deliberately **synthetic
-sample catalog** (`src/data/merchandising.ts`): 16 products in three stores,
-with deterministic daily observations. They do not read the Lakehouse, change
-prices, or place orders.
-
 The approvals app moves the decision demo's draft approvals into durable,
 identity-bound storage. It addresses the gaps tracked by `THREAT-009` and
 `SEC-012`:
@@ -49,6 +44,41 @@ identity-bound storage. It addresses the gaps tracked by `THREAT-009` and
 
 Proposals are synthetic drafts. Nothing is ordered, and no ERP or Plan
 writeback exists.
+
+## Store and product catalog
+
+The stores and products the apps list follow the deployment's layout: a
+preset (supercenter, grocery, hardware, luxury) or a custom business from
+`retail-setup customize`. At deploy time, `deploy_fabric_app.py` builds the
+environment's catalog with `retail_setup.app_catalog` and writes it to
+`src/data/catalog.json` in each staged copy (the source tree has none; the file
+is gitignored). The catalog holds:
+
+- **Stores:** the first 10 `ag.dim_stores` rows by ID, with their `ID`,
+  `StoreNumber`, a name built from the store's city and state, and
+  `daily_traffic_multiplier`.
+- **Products:** about 36 `ag.dim_products` SKUs with their exact `ID`,
+  `ProductName`, `Brand`, `Company` (shown as the supplier), `Department`
+  (the app's category filter), sale price and cost. Every department with
+  sales weight is included; the rest of the slots go to the departments with
+  the most weight, best sellers first.
+
+The catalog is computed from the same generation code and parameters the
+setup notebooks use (seed, store type, store count, dictionaries), without
+Spark, so proposals and promotion scenarios store IDs and names that match the
+Lakehouse dimensions. An environment without a generation config fails the
+deploy step rather than shipping sample data.
+
+The daily figures (units, sales, in-stock rate, on-hand stock) are still
+deterministic simulations seeded by product and store, scaled by each
+product's expected daily units and each store's traffic. The apps do not read
+the Lakehouse, change prices, or place orders. Saved records keep
+`source_mode = 'sample-catalog'`, the data model's only value.
+
+Without a bundled catalog (`npm run dev:preview` and the tests), the apps
+show a small neutral **sample catalog** from `src/data/merchandising.ts`:
+16 "Sample" products in three sample stores. A malformed bundled catalog
+stops the app with an error instead of falling back to the sample.
 
 ## Data model and authorization
 
@@ -87,7 +117,7 @@ npm ci
 npm test            # workflow rules, generated permissions, auth provider
 npx tsc -b          # type-check the app and data model
 npm run dev         # local backend (Docker) with mock sign-in
-npm run dev:preview # UI-only design preview: seeded sample data, no backend or sign-in
+npm run dev:preview # UI-only design preview: sample catalog and seeded data, no backend or sign-in
 ```
 
 ## Deploy and live test
@@ -98,7 +128,9 @@ profiles, through the non-required `deploy-fabric-app` step
 each app under `deploy/.generated/<env>/fabric-apps/<folder>/` (`approvals`
 and `promotions`) with its own `rayfin.yml` identity and deployment registry,
 builds it with its `VITE_APP_VARIANT`, and deploys a new app a second time in
-the same run once its own sign-in origin is known. Merchandising &
+the same run once its own sign-in origin is known. Each staged copy gets the
+environment's `src/data/catalog.json` (and, for custom layouts, the brand logo
+and theme) before it is built. Merchandising &
 Replenishment adopts the `retail-approvals` item first deployed from this
 folder, so its data is kept.
 

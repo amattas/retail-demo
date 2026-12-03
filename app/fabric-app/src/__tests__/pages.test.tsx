@@ -58,8 +58,8 @@ describe('standalone pages', () => {
     expect(Number(quantity.value)).toBeGreaterThan(0);
     expect(rationale.value).toContain(product);
 
-    await user.selectOptions(within(form).getByRole('combobox', { name: 'Store' }), 'Northside Market');
-    expect(rationale.value).toContain('at Northside Market');
+    await user.selectOptions(within(form).getByRole('combobox', { name: 'Store' }), 'Sample Store 3');
+    expect(rationale.value).toContain('at Sample Store 3');
     const proposed = Number(quantity.value);
     await user.click(within(form).getByRole('button', { name: 'Submit for review' }));
 

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 
 import { appTitle, brandLogoUrl, includedApps } from '@/config/apps';
+import { CATALOG } from '@/data/merchandising';
 import { useAuth } from '@/hooks/AuthContext';
 import { Icon } from './Icon';
 
@@ -31,7 +32,7 @@ export function AppShell() {
           {logo
             ? <span className="brand-logo"><img src={logo} alt="" /></span>
             : <span className="brand-mark"><Icon name="store" /></span>}
-          <div><strong>{appTitle()}</strong><span>Fabric App · sample data</span></div>
+          <div><strong>{appTitle()}</strong><span>Fabric App · {CATALOG.source === 'deployment' ? 'simulated figures' : 'sample data'}</span></div>
         </div>
         <nav className="nav" aria-label="Workspaces">
           <p className="nav-label">Workspace</p>

@@ -43,3 +43,5 @@ rayfin.config.json
 
 # Business logo added only to deployment staging copies (retail-setup customize)
 src/assets/brand-logo.svg
+# The environment's store and product catalog, added only to deployment staging copies
+src/data/catalog.json
