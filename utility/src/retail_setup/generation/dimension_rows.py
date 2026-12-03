@@ -203,6 +203,9 @@ class DimensionRows:
     # between stores and products (dims.generate_dimensions builds the fleet).
     legacy_truck_refrigerated: list[bool]
     product_rows: list[tuple]
+    # Index into ``dicts.products`` of each product row's base product (one
+    # base product yields up to ``brands_per_product`` branded rows).
+    product_bases: list[int]
 
 
 def build_dimension_rows(dicts: DictionarySet, cfg: GenerationConfig) -> DimensionRows:
@@ -326,8 +329,9 @@ def build_dimension_rows(dicts: DictionarySet, cfg: GenerationConfig) -> Dimensi
     # generated variant per department is pinned to a pre-history launch.
     dept_covered: set[str] = set()
     prod_rows = []
+    product_bases: list[int] = []
     pid = 0
-    for p in dicts.products:
+    for base, p in enumerate(dicts.products):
         pool = (
             _match_brand_category(p.Department, brands_by_cat)
             or _match_brand_category(p.Category, brands_by_cat)
@@ -368,6 +372,7 @@ def build_dimension_rows(dicts: DictionarySet, cfg: GenerationConfig) -> Dimensi
             else:
                 launch = hist_start + timedelta(days=int(rng.integers(183, 366)))
             cost, msrp, sale = compute_pricing(float(p.BasePrice), rng, p.Department)
+            product_bases.append(base)
             prod_rows.append(
                 (
                     pid,
@@ -396,4 +401,5 @@ def build_dimension_rows(dicts: DictionarySet, cfg: GenerationConfig) -> Dimensi
         store_geography_indices=store_geo_indices,
         legacy_truck_refrigerated=legacy,
         product_rows=prod_rows,
+        product_bases=product_bases,
     )

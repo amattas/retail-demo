@@ -40,6 +40,11 @@ _EXPECTED_SALE_TO_BASE = 0.92
 _CONSUMABLE = re.compile("grocery|fresh|food|household|personal|health|beauty|pet|baby")
 
 
+def repeat_share(department: str) -> float:
+    """Chance a basket line buys one more unit (behavior.repeat_purchase_probability)."""
+    return 0.22 if _CONSUMABLE.search(department.lower()) else 0.04
+
+
 # Mirrors of the visit and beacon model (stream_calendar.VISIT_CONVERSION_CALIBRATION,
 # vocabulary.BLE_DETECTED_SHARE, BLE_MAX_MIDDLE_ZONES, BLE_PINGS_PER_ZONE): a
 # detected visit passes the entrance, one to three departments, checkout when
@@ -98,7 +103,7 @@ def department_lines(products: list[dict]) -> dict[str, DepartmentLine]:
     lines: dict[str, DepartmentLine] = {}
     for department in dict.fromkeys(item["Department"] for item in products):
         items = [item for item in products if item["Department"] == department]
-        repeat = 0.22 if _CONSUMABLE.search(department.lower()) else 0.04
+        repeat = repeat_share(department)
         prices = [_EXPECTED_SALE_TO_BASE * float(item["BasePrice"]) for item in items]
         weights = [price**-_POPULARITY_PRICE_EXPONENT for price in prices]
         total = sum(weights)
