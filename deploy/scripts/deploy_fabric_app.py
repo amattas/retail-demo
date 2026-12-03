@@ -22,6 +22,11 @@ A new app learns its hosting origin only after the first ``rayfin up``; it is
 then deployed once more with that origin allowed so Fabric sign-in works
 immediately.
 
+Each staged app bundles the environment's store and product catalog as
+``src/data/catalog.json`` (``retail_setup.app_catalog``): the stores and SKUs
+setup generates in ``ag.dim_stores`` and ``ag.dim_products`` for the
+configured layout, so the apps never show the source tree's sample catalog.
+
 Requires Node.js 20+ and the Fabric Apps (preview) tenant setting. The Rayfin
 CLI keeps its own sign-in, so the first run can open a browser. Evidence goes
 to ``deploy/.generated/<env>/fabric-app-report.json`` with only allow-listed
@@ -45,6 +50,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
+from retail_setup.app_catalog import environment_app_catalog
 from retail_setup.customization.logo import Logo
 from retail_setup.customization.store import active_logo, active_theme
 from retail_setup.customization.theme import Theme, app_css
@@ -175,6 +181,36 @@ def stage_app(source: Path, staging: Path, app: FabricApp) -> Path:
 
 
 BRAND_LOGO = Path("src") / "assets" / "brand-logo.svg"
+APP_CATALOG = Path("src") / "data" / "catalog.json"
+
+
+def write_catalog(project: Path, catalog: Mapping[str, Any] | None) -> None:
+    """Bundle the environment's catalog into a staged app (source untouched).
+
+    The app loads ``src/data/catalog.json`` when it exists (see ``CATALOG`` in
+    ``src/data/merchandising.ts``); without it only the sample catalog shows.
+    """
+
+    path = project / APP_CATALOG
+    if catalog is None:
+        path.unlink(missing_ok=True)
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        json.dumps(catalog, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+
+
+def catalog_summary(catalog: Mapping[str, Any]) -> dict[str, Any]:
+    """Report fields for a bundled catalog: its layout and what the apps list."""
+
+    return {
+        "store_type": catalog["store_type"],
+        "seed": catalog["seed"],
+        "stores": len(catalog["stores"]),
+        "products": len(catalog["products"]),
+        "departments": sorted({item["department"] for item in catalog["products"]}),
+    }
 
 
 def apply_brand(project: Path, theme: Theme, app: FabricApp, logo: Logo | None = None) -> None:
@@ -277,6 +313,7 @@ def deploy_app(
     dry_run: bool = False,
     theme: Theme | None = None,
     logo: Logo | None = None,
+    catalog: Mapping[str, Any] | None = None,
     run: Callable[..., subprocess.CompletedProcess[str]] = subprocess.run,
     which: Callable[[str], str | None] = shutil.which,
 ) -> dict[str, Any]:
@@ -301,6 +338,8 @@ def deploy_app(
     if theme is not None:
         for app in FABRIC_APPS:
             apply_brand(projects[app.variant], theme, app, logo)
+    for project in projects.values():
+        write_catalog(project, catalog)
     up = [npx, "rayfin", "up", "--workspace-id", workspace_id, "--yes", "--json"]
     if tenant_id:
         up += ["--tenant", tenant_id]
@@ -329,7 +368,10 @@ def deploy_app(
             f"{SOURCE_ITEM} (Merchandising & Replenishment). Delete item "
             f"{item['fabric_item_id']} from the workspace when it is no longer needed."
         )
-    return {"dry_run": dry_run, "apps": reports, "retired_apps": retired}
+    result: dict[str, Any] = {"dry_run": dry_run, "apps": reports, "retired_apps": retired}
+    if catalog is not None:
+        result["catalog"] = catalog_summary(catalog)
+    return result
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -367,6 +409,7 @@ def main(argv: list[str] | None = None) -> int:
             dry_run=args.dry_run,
             theme=active_theme(args.repo_root, args.environment),
             logo=active_logo(args.repo_root, args.environment),
+            catalog=environment_app_catalog(args.repo_root, args.environment),
         )
         report["status"] = "SUCCEEDED"
     except (OSError, RuntimeError, ValueError) as exc:
